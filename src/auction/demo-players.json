@@ -1,0 +1,147 @@
+{
+  "source": "Cricbuzz Cricket API (RapidAPI): stats/v1/player/search and stats/v1/player/{id}",
+  "fetchedAt": "2026-12-13",
+  "note": "Demonstration data only. Ages are calculated from date of birth when loaded. Photos are not included: the provider's image host is not publicly reachable.",
+  "players": [
+    {
+      "id": "CB-1413",
+      "name": "Virat Kohli",
+      "country": "India",
+      "dob": "1988-11-05",
+      "role": "Batsman",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm medium",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-576",
+      "name": "Rohit Sharma",
+      "country": "India",
+      "dob": "1987-04-30",
+      "role": "Batsman",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm offbreak",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-9311",
+      "name": "Jasprit Bumrah",
+      "country": "India",
+      "dob": "1993-12-06",
+      "role": "Bowler",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm fast",
+      "cricbuzzRole": "Bowler"
+    },
+    {
+      "id": "CB-587",
+      "name": "Ravindra Jadeja",
+      "country": "India",
+      "dob": "1988-12-06",
+      "role": "All-rounder",
+      "battingStyle": "Left Handed Bat",
+      "bowlingStyle": "Left-arm orthodox",
+      "cricbuzzRole": "Bowling Allrounder"
+    },
+    {
+      "id": "CB-10744",
+      "name": "Rishabh Pant",
+      "country": "India",
+      "dob": "1997-10-04",
+      "role": "Wicketkeeper",
+      "battingStyle": "Left Handed Bat",
+      "bowlingStyle": "None",
+      "cricbuzzRole": "WK-Batsman"
+    },
+    {
+      "id": "CB-9647",
+      "name": "Hardik Pandya",
+      "country": "India",
+      "dob": "1993-10-11",
+      "role": "All-rounder",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm fast-medium",
+      "cricbuzzRole": "Batting Allrounder"
+    },
+    {
+      "id": "CB-11808",
+      "name": "Shubman Gill",
+      "country": "India",
+      "dob": "1999-09-08",
+      "role": "Batsman",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm offbreak",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-8095",
+      "name": "Pat Cummins",
+      "country": "Australia",
+      "dob": "1993-05-08",
+      "role": "Bowler",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm fast",
+      "cricbuzzRole": "Bowler"
+    },
+    {
+      "id": "CB-2250",
+      "name": "Steven Smith",
+      "country": "Australia",
+      "dob": "1989-06-02",
+      "role": "Batsman",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm legbreak",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-8497",
+      "name": "Travis Head",
+      "country": "Australia",
+      "dob": "1993-12-29",
+      "role": "Batsman",
+      "battingStyle": "Left Handed Bat",
+      "bowlingStyle": "Right-arm offbreak",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-7710",
+      "name": "Mitchell Starc",
+      "country": "Australia",
+      "dob": "1990-01-30",
+      "role": "Bowler",
+      "battingStyle": "Left Handed Bat",
+      "bowlingStyle": "Left-arm fast",
+      "cricbuzzRole": "Bowler"
+    },
+    {
+      "id": "CB-7662",
+      "name": "Glenn Maxwell",
+      "country": "Australia",
+      "dob": "1988-10-14",
+      "role": "All-rounder",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm offbreak",
+      "cricbuzzRole": "Batting Allrounder"
+    },
+    {
+      "id": "CB-8019",
+      "name": "Joe Root",
+      "country": "England",
+      "dob": "1990-12-30",
+      "role": "Batsman",
+      "battingStyle": "Right Handed Bat",
+      "bowlingStyle": "Right-arm offbreak",
+      "cricbuzzRole": "Batsman"
+    },
+    {
+      "id": "CB-6557",
+      "name": "Ben Stokes",
+      "country": "England",
+      "dob": "1991-06-04",
+      "role": "All-rounder",
+      "battingStyle": "Left Handed Bat",
+      "bowlingStyle": "Right-arm fast-medium",
+      "cricbuzzRole": "Batting Allrounder"
+    }
+  ]
+}

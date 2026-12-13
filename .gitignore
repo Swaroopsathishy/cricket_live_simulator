@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Application data and databases
+data/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Runtime files
+*.pid
+*.seed
+pids/
+
+# Coverage and temporary files
+coverage/
+.nyc_output/
+tmp/
+temp/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+live-cricket-*-report.pdf

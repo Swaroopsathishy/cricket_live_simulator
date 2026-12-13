@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Cricket Auction — Live Cricket</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c8102e'/%3E%3Cpath d='M9 8c5 5 5 11 0 16M23 8c-5 5-5 11 0 16' stroke='%23fff' stroke-width='1.6' fill='none' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="auction.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="Auction home">
+        <span class="ball" aria-hidden="true"></span>
+        <span>Live<strong>Cricket</strong> <em>Auction</em></span>
+      </a>
+      <nav class="top-links" aria-label="Site">
+        <a href="index.html">Live scores</a>
+        <span id="who" class="who"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1" aria-live="polite"></main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <div id="stamp" class="stamp" aria-live="assertive" hidden></div>
+  <dialog id="dlg"></dialog>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="auction.js"></script>
+</body>
+</html>

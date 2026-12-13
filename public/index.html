@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Live Cricket — Scores &amp; Scorecards</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c8102e'/%3E%3Cpath d='M9 8c5 5 5 11 0 16M23 8c-5 5-5 11 0 16' stroke='%23fff' stroke-width='1.6' fill='none' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/home" aria-label="Live Cricket home">
+        <span class="ball" aria-hidden="true"></span>
+        <span>Live<strong>Cricket</strong></span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav" class="nav" aria-label="Match categories">
+        <a href="#/home" data-route="home">Home</a>
+        <a href="#/live" data-route="live"><span class="dot" aria-hidden="true"></span>Live</a>
+        <a href="#/international" data-route="international">International</a>
+        <a href="#/domestic" data-route="domestic">Domestic</a>
+        <a href="#/league" data-route="league">Leagues</a>
+        <a href="#/women" data-route="women">Women</a>
+        <a href="#/recent" data-route="recent">Recent</a>
+        <a href="#/upcoming" data-route="upcoming">Upcoming</a>
+        <a href="auction.html">Auction</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <div class="toolbar">
+      <div>
+        <h1 id="viewTitle">Matches</h1>
+        <p id="viewSub" class="muted"></p>
+      </div>
+      <div class="toolbar-right">
+        <span id="updated" class="muted small" aria-live="polite"></span>
+        <button id="refreshBtn" class="btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+    <div id="banner" class="banner" role="status" hidden></div>
+    <section id="view" aria-live="polite" aria-busy="true"></section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <footer class="footer container">
+    <p class="muted small">Data from the Cricbuzz Cricket API (RapidAPI). Scores refresh automatically every 30 seconds while this tab is open.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

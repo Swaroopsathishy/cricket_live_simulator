@@ -1,0 +1,32 @@
+{
+  "name": "live-cricket",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "pm2:start": "pm2 startOrReload ecosystem.config.js",
+    "pm2:restart": "pm2 restart live-cricket --update-env",
+    "pm2:stop": "pm2 stop live-cricket",
+    "pm2:delete": "pm2 delete live-cricket",
+    "pm2:logs": "pm2 logs live-cricket",
+    "pm2:status": "pm2 describe live-cricket",
+    "usage": "node -e \"fetch('http://127.0.0.1:'+(process.env.PORT||3001)+'/api/usage').then(r=>r.json()).then(j=>console.log(JSON.stringify(j,null,2)))\"",
+    "backup": "node --no-warnings scripts/backup-auction.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.10.0",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.4"
+  },
+  "description": "Live cricket scores and scorecards from the Cricbuzz API",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

@@ -288,3 +288,32 @@ test('after a 429 the client stops calling the provider until its reset time (1 
   await f('matches/v1/live').catch(() => {});
   assert.equal(calls, 2);
 });
+
+test('client: daily budget stops calls once used up, without a retry', async () => {
+  let calls = 0;
+  const ok = { get: async () => { calls++; return { data: { ok: 1 } }; } };
+  const daily = createClient({ http: ok, maxPerDay: 2, log: { log() {}, warn() {} } });
+  await daily('a');
+  await daily('b');
+  const err = await daily('c').catch((e) => e);
+  assert.equal(err.status, 503);
+  assert.match(err.message, /budget/);
+  assert.equal(calls, 2);
+  assert.equal(daily.stats.blockedByDailyCap, 1);
+  const unlimited = createClient({ http: ok, log: { log() {}, warn() {} } }); // maxPerDay 0 = off
+  for (let i = 0; i < 5; i++) await unlimited('x');
+});
+
+test('scorecard: finished matches are cached for hours, live ones expire with the normal TTL', async (t) => {
+  const { scorecardLower } = require('./fixtures'); // complete match
+  const up = fakeUpstream({ 'mcenter/v1/201/hscard': scorecardLower, 'mcenter/v1/101/hscard': scorecardClassic, 'mcenter/v1/101/comm': {} });
+  const s = await serve({ fetchJson: up, ttlSeconds: 0.001 });
+  t.after(s.close);
+  for (let i = 0; i < 3; i++) {
+    await s.get('/api/matches/201/scorecard');
+    await s.get('/api/matches/101/scorecard');
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  assert.equal(up.calls.filter((c) => c === 'mcenter/v1/201/hscard').length, 1);
+  assert.equal(up.calls.filter((c) => c === 'mcenter/v1/101/hscard').length, 3);
+});

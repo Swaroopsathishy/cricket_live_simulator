@@ -24,8 +24,8 @@ const auction = createAuction({
 });
 
 const app = createApp({
-  fetchJson: key ? createClient({ key, maxPerMinute: Number(process.env.UPSTREAM_MAX_PER_MINUTE) || 30 }) : null,
-  ttlSeconds: Number(process.env.CACHE_TTL_SECONDS) || 20,
+  fetchJson: key ? createClient({ key, maxPerMinute: Number(process.env.UPSTREAM_MAX_PER_MINUTE) || 30, maxPerDay: Number(process.env.UPSTREAM_MAX_PER_DAY) || 0 }) : null,
+  ttlSeconds: Number(process.env.CACHE_TTL_SECONDS) || 60,
   rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE) || 120,
   trustProxy,
   mount: (a) => a.use('/api/auction', auction.router),

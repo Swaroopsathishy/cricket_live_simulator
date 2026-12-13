@@ -34,15 +34,15 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 // trustProxy: Express "trust proxy" value. Set it when running behind a reverse proxy (e.g. 1 for one
 // hop), or every visitor shares the proxy's address and therefore one rate-limit bucket.
 // mount(app): optional hook to add more routes (the auction system) before the /api 404 handler.
-function createApp({ fetchJson, ttlSeconds = 20, log = console, rateLimitPerMinute = 120, trustProxy = false, mount } = {}) {
+function createApp({ fetchJson, ttlSeconds = 60, log = console, rateLimitPerMinute = 120, trustProxy = false, mount } = {}) {
   const app = express();
   const cached = createCache();
   const startedAt = Date.now();
   let rateLimited = 0;
   const knownIds = new Set(); // match ids seen in any list: these are real matches even with an empty scorecard
   const ttl = ttlSeconds * 1000;
-  // Recent and upcoming lists change slowly; refreshing them as often as live scores would waste quota.
-  const ttlFor = { live: ttl, recent: Math.max(ttl, 300_000), upcoming: Math.max(ttl, 300_000) };
+  // Recent and upcoming lists change slowly: 30 minutes is plenty and saves quota on every page that shows them.
+  const ttlFor = { live: ttl, recent: Math.max(ttl, 1_800_000), upcoming: Math.max(ttl, 1_800_000) };
 
   app.disable('x-powered-by');
   app.set('trust proxy', trustProxy);
@@ -125,7 +125,8 @@ function createApp({ fetchJson, ttlSeconds = 20, log = console, rateLimitPerMinu
     if (!/^[1-9]\d{0,9}$/.test(req.params.id)) return res.status(400).json({ error: 'Invalid match id.' });
     if (!fetchJson) return res.status(503).json({ error: 'RAPIDAPI_KEY is not configured on the server.' });
     try {
-      const result = await cached(`card:${req.params.id}`, ttl, async () => {
+      // A finished match's scorecard never changes: keep it 6 hours instead of refetching every minute.
+      const result = await cached(`card:${req.params.id}`, (card) => (card.isComplete ? Math.max(ttl, 21_600_000) : ttl), async () => {
         const card = normalizeScorecard(await fetchJson(`mcenter/v1/${req.params.id}/hscard`));
         // Unknown ids come back as 200 with an empty body: no status and no innings. Some real matches
         // (e.g. toss done, no ball bowled) look the same, so only ids never seen in a list are a 404.

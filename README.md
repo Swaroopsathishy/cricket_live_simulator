@@ -25,8 +25,8 @@ For a server that stays up and restarts itself after a crash, use PM2: see [Runn
 | Route | What it returns |
 |---|---|
 | `GET /api/matches/live` | Live and today's matches, all categories (cached 20 s) |
-| `GET /api/matches/recent` | Recent results (cached 5 min) |
-| `GET /api/matches/upcoming` | Upcoming fixtures (cached 5 min) |
+| `GET /api/matches/recent` | Recent results (cached 30 min) |
+| `GET /api/matches/upcoming` | Upcoming fixtures (cached 30 min) |
 | `GET /api/matches/:id/scorecard` | Full scorecard for one match (cached 20 s). For an unfinished match it also carries `live`: the current batters, the bowlers in action and the latest totals, from the commentary feed's miniscore, which is usually fresher than the scorecard (`null` if that feed fails or is behind the scorecard). 400 for a malformed id, 404 for an id the provider does not know |
 | `GET /api/health` | Server status and whether a key is configured. Never rate-limited: use it for uptime checks |
 | `GET /api/usage` | RapidAPI call counts, cache hits and misses, rate-limit refusals. Answers only requests from the server machine itself (404 for others) |
@@ -39,8 +39,9 @@ The `/api/matches/...` routes allow `RATE_LIMIT_PER_MINUTE` requests a minute fr
 |---|---|---|
 | `RAPIDAPI_KEY` | none | Required for scores |
 | `PORT` | 3001 | Port to listen on |
-| `CACHE_TTL_SECONDS` | 20 | Cache time for live scores and scorecards |
+| `CACHE_TTL_SECONDS` | 60 | Cache time for live scores and live scorecards (finished scorecards: 6 hours) |
 | `UPSTREAM_MAX_PER_MINUTE` | 30 | Hard cap on RapidAPI calls per minute, shared by all visitors |
+| `UPSTREAM_MAX_PER_DAY` | none | Daily budget of RapidAPI calls. Set it to your plan's monthly limit / 30 |
 | `RATE_LIMIT_PER_MINUTE` | 120 | Requests per minute allowed from one IP to `/api/matches/...` |
 | `TRUST_PROXY` | empty | Number of reverse proxies in front of the app (usually `1` on a host). Leave empty only when visitors reach Node directly |
 | `AUCTION_DB_PATH` | `data/auction.db` | Auction database file (SQLite). Uploaded images go in `data/uploads/` |
@@ -53,16 +54,16 @@ Every visitor shares one server-side cache, so RapidAPI usage depends on **which
 
 | Page watched non-stop | RapidAPI calls a minute | Calls in 30 days |
 |---|---|---|
-| Home or Live | 2 | about 86,000 |
-| A category page (live + recent + upcoming) | about 2.4 | about 104,000 |
-| One live match's scorecard (scorecard + miniscore) | 4 | about 173,000 |
-| A finished match's scorecard | 2 | about 86,000 |
+| Home or Live | 1 | about 43,000 |
+| A category page (live + recent + upcoming) | about 1.1 | about 46,000 |
+| One live match's scorecard (scorecard + miniscore) | 2 | about 86,000 |
+| A finished match's scorecard | almost 0 (kept 6 hours) | under 200 |
 
 Nobody watching costs nothing. Tabs in the background stop refreshing. `UPSTREAM_MAX_PER_MINUTE` (30) is the hard ceiling: about 1.3 million calls in 30 days at most. Set it from your plan: monthly limit / 43,200 = calls a minute you can afford non-stop. When the cap is hit, visitors see the last cached scores with a warning, not an error.
 
-To use less: raise `CACHE_TTL_SECONDS` (60 roughly halves live usage; scores update a little slower), and lower `UPSTREAM_MAX_PER_MINUTE`.
+These figures use the default `CACHE_TTL_SECONDS` of 60. To use less, raise it further, and set `UPSTREAM_MAX_PER_DAY` to your plan's monthly limit / 30: that guarantees the quota lasts the whole month. Once the day's budget is spent, visitors see the last saved scores with a warning until it resets.
 
-**The free BASIC plan allows only 200 requests a month.** That's about 100 minutes of one page being watched. It's enough for trying the app, not for following matches. For real use, pick a paid plan sized with the table above. When RapidAPI answers 429 (quota or rate limit reached), the server stops calling it until the reset time RapidAPI reports, re-checking at most once an hour. Visitors meanwhile see the last cached scores, or a clear "quota reached" message. `npm run usage` shows these refusals as `blockedByQuota`.
+**The free BASIC plan allows only 200 requests a month.** That's about 3 hours of one page being watched. On that plan, set `UPSTREAM_MAX_PER_DAY=6`: the quota then lasts the month, but scores only update from RapidAPI about 6 times a day. It's enough for trying the app, not for following matches. For real use, pick a paid plan sized with the table above. When RapidAPI answers 429 (quota or rate limit reached), the server stops calling it until the reset time RapidAPI reports, re-checking at most once an hour. Visitors meanwhile see the last cached scores, or a clear "quota reached" message. `npm run usage` shows these refusals as `blockedByQuota`.
 
 **Watching usage**
 

@@ -21,10 +21,11 @@ function toUpstreamError(err) {
 }
 
 // Returns fetchJson(path) for the Cricbuzz API with a timeout, one retry on network/5xx errors,
-// and a cap on upstream calls per minute so no client can burn through the RapidAPI quota.
+// a cap on upstream calls per minute, and an optional daily budget (maxPerDay, 0 = off) so the monthly
+// RapidAPI quota cannot run out: set it to your plan's monthly limit / 30.
 // fetchJson.stats counts every call made (each one counts against the RapidAPI quota).
 // log gets one line per call: path, status and time only, never headers (they hold the key).
-function createClient({ key, timeout = 8000, retries = 1, maxPerMinute = 30, http, log = console } = {}) {
+function createClient({ key, timeout = 8000, retries = 1, maxPerMinute = 30, maxPerDay = 0, http, log = console } = {}) {
   const client = http || axios.create({
     baseURL: `https://${HOST}`,
     timeout,
@@ -32,13 +33,23 @@ function createClient({ key, timeout = 8000, retries = 1, maxPerMinute = 30, htt
   });
   let windowStart = Date.now();
   let used = 0;
+  let dayStart = Date.now();
+  let usedToday = 0;
   let pausedUntil = 0; // after a 429: no calls until the provider's reset time (refused calls still hit RapidAPI)
-  const stats = { calls: 0, ok: 0, failed: 0, retries: 0, blockedByCap: 0, blockedByQuota: 0, totalMs: 0, byEndpoint: {}, failuresByStatus: {} };
+  const stats = { calls: 0, ok: 0, failed: 0, retries: 0, blockedByCap: 0, blockedByDailyCap: 0, blockedByQuota: 0, totalMs: 0, byEndpoint: {}, failuresByStatus: {} };
 
   async function fetchJson(path) {
     if (Date.now() - windowStart >= 60_000) {
       windowStart = Date.now();
       used = 0;
+    }
+    if (Date.now() - dayStart >= 86_400_000) {
+      dayStart = Date.now();
+      usedToday = 0;
+    }
+    if (maxPerDay && usedToday >= maxPerDay) {
+      stats.blockedByDailyCap++;
+      throw new UpstreamError("Today's budget of data-provider calls is used up. It resets within 24 hours.", 503);
     }
     if (Date.now() < pausedUntil) {
       stats.blockedByQuota++;
@@ -51,6 +62,7 @@ function createClient({ key, timeout = 8000, retries = 1, maxPerMinute = 30, htt
     const endpoint = path.replace(/\/\d+(?=\/|$)/g, '/:id'); // group per endpoint, not per match
     for (let attempt = 0; ; attempt++) {
       used++;
+      usedToday++;
       stats.calls++;
       stats.byEndpoint[endpoint] = (stats.byEndpoint[endpoint] || 0) + 1;
       if (attempt) stats.retries++;
@@ -78,7 +90,7 @@ function createClient({ key, timeout = 8000, retries = 1, maxPerMinute = 30, htt
         }
         log.warn(`[upstream] ${path} failed (${label}) ${ms}ms${attempt ? ' (retry)' : ''}${status === 429 ? `, no calls until ${new Date(pausedUntil).toISOString()}` : ''}`);
         const retryable = !status || status >= 500;
-        if (attempt < retries && retryable && used < maxPerMinute) {
+        if (attempt < retries && retryable && used < maxPerMinute && !(maxPerDay && usedToday >= maxPerDay)) {
           await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
           continue;
         }
@@ -99,7 +111,8 @@ function createCache({ maxEntries = 200 } = {}) {
   const stats = { hits: 0, joined: 0, misses: 0, staleServed: 0 };
   async function cached(key, ttlMs, loader) {
     const hit = store.get(key);
-    if (hit && Date.now() - hit.at < ttlMs) {
+    // ttlMs may be a function of the cached value (e.g. finished matches keep far longer)
+    if (hit && Date.now() - hit.at < (typeof ttlMs === 'function' ? ttlMs(hit.value) : ttlMs)) {
       stats.hits++;
       return { ...hit, stale: false };
     }
